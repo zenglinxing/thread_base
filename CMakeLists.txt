@@ -7,6 +7,7 @@ set_property(CACHE THREAD_API PROPERTY STRINGS
              "C++"
              "pthread"
              "Windows"
+             "C11"
              )
 
 message(STATUS "THREAD API: ${THREAD_API}")
@@ -17,9 +18,11 @@ option(ENABLE_TEST "enable test" ON)
 if (${THREAD_API} STREQUAL "C++")
     set(SRC_LIST_LIB_THREAD lib/cpp_thread.cpp)
 elseif (${THREAD_API} STREQUAL "pthread")
-    set(SRC_LIST_LIB_THREAD lib/pthread.c)
+    set(SRC_LIST_LIB_THREAD lib/pthread.c lib/pthread.cpp)
 elseif (${THREAD_API} STREQUAL "Windows")
-    set(SRC_LIST_LIB_THREAD lib/win_thread.c)
+    set(SRC_LIST_LIB_THREAD lib/win_thread.c lib/win_thread.cpp)
+elseif (${THREAD_API} STREQUAL "C11")
+    set(SRC_LIST_LIB_THREAD lib/C11.c lib/C11.cpp)
 endif ()
 add_library(thread_base STATIC ${SRC_LIST_LIB_THREAD})
 target_include_directories(thread_base PUBLIC include/)
