@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(cpp-thread-test)
+project(thread_base
+        VERSION 0.1.0)
 
 set(THREAD_API "C++" CACHE STRING "Thread API.")
 set_property(CACHE THREAD_API PROPERTY STRINGS
