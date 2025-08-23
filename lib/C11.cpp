@@ -1,7 +1,7 @@
 /* coding: utf-8 */
 #include<stdio.h>
 #include<stdlib.h>
-#include<pthread.h>
+#include<threads.h>
 extern "C"{
 #include"thread_base.h"
 }

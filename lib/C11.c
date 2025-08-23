@@ -1,4 +1,5 @@
 /* coding: utf-8 */
+#include<math.h>
 #include<stdlib.h>
 #include<time.h>
 #include<stdbool.h>
@@ -86,6 +87,12 @@ void Condition_Variable_Init(Condition_Variable *cv)
     cnd_init((cnd_t*)cv->buf);
 }
 
+void Condition_Variable_Destroy(Condition_Variable *cv)
+{
+    madd_thread_base_triggered = true;
+    cnd_destroy((cnd_t*)cv->buf);
+}
+
 void Condition_Variable_Wait(Condition_Variable *cv, Mutex *m)
 {
     madd_thread_base_triggered = true;
@@ -108,7 +115,7 @@ bool Condition_Variable_Timed_Wait(Condition_Variable *cv, Mutex *m, double wait
     }
     time_out.tv_nsec = until_ns;
     time_out.tv_sec = until_s;
-    int res = pthread_cond_timedwait((cnd_t*)cv->buf, (mtx_t*)m->buf, &time_out);
+    int res = cnd_timedwait((cnd_t*)cv->buf, (mtx_t*)m->buf, &time_out);
     return res == thrd_success;
 }
 
