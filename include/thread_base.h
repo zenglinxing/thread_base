@@ -2,6 +2,10 @@
 #ifndef _THREAD_BASE_H
 #define _THREAD_BASE_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include<stdint.h>
 #include<stdbool.h>
 
@@ -53,5 +57,9 @@ void RWLock_Read_Unlock(RWLock *rw);
 void RWLock_Write_Unlock(RWLock *rw);
 
 uint64_t N_CPU_Thread(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* _THREAD_BASE_H */
