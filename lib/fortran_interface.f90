@@ -109,7 +109,7 @@ module thread_base
             logical(c_bool) :: Condition_Variable_Timed_Wait
             type(Condition_Variable), intent(inout) :: cv
             type(Mutex), intent(inout) :: m
-            real(c_double), intent(in) :: wait_sec
+            real(c_double), intent(in), value :: wait_sec
         end function Condition_Variable_Timed_Wait
 
         subroutine Condition_Variable_Wake(cv) bind(C, name='Condition_Variable_Wake')
