@@ -1,4 +1,4 @@
-module thread_base
+﻿module thread_base
     use, intrinsic :: iso_c_binding
     implicit none
 
@@ -36,19 +36,34 @@ module thread_base
     abstract interface
         subroutine c_thread_func(param) bind(C)
             import :: c_ptr
-            type(c_ptr), intent(in) :: param
+            type(c_ptr), value :: param
         end subroutine c_thread_func
     end interface
+
+    abstract interface
+        subroutine fortran_thread_func(param)
+            class(*), pointer, intent(inout) :: param  ! Fortran无类型指针参数
+        end subroutine fortran_thread_func
+    end interface
+
+    type :: Polymorphic_Wrapper
+        class(*), pointer :: data => null()  ! 存储用户的多态参数
+    end type Polymorphic_Wrapper
+
+    type :: Thread_Func_Adapter
+        procedure(fortran_thread_func), pointer, nopass :: fortran_func => null()
+        type(Polymorphic_Wrapper) :: wrapper  ! 包装用户的多态参数
+    end type Thread_Func_Adapter
 
     ! declarations of C function interfaces
     interface
         ! thread
-        function Thread_Create(func, param) bind(C, name='Thread_Create')
+        function Thread_Create_C(func, param) bind(C, name='Thread_Create')
             import :: c_ptr, c_thread_func, Thread
-            type(Thread) :: Thread_Create
+            type(Thread) :: Thread_Create_C
             procedure(c_thread_func), pointer, intent(in) :: func
-            type(c_ptr), intent(in) :: param
-        end function Thread_Create
+            type(c_ptr), value :: param
+        end function Thread_Create_C
 
         subroutine Thread_Join(th) bind(C, name='Thread_Join')
             import :: Thread
@@ -166,10 +181,50 @@ module thread_base
         end subroutine RWLock_Write_Unlock
 
         ! CPU threads
-        function N_CPU_Thread() bind(C, name='N_CPU_Thread')
+        function N_CPU_Thread_C() bind(C, name='N_CPU_Thread')
             import :: c_int64_t
-            integer(c_int64_t) :: N_CPU_Thread
-        end function N_CPU_Thread
+            integer(c_int64_t) :: N_CPU_Thread_C
+        end function N_CPU_Thread_C
     end interface
+
+contains
+    subroutine c_adapter(param) bind(C)
+        type(c_ptr), value :: param  ! 指向Thread_Func_Adapter的C指针
+        type(Thread_Func_Adapter), pointer :: adapter  ! Fortran侧适配器指针
+        class(*), pointer :: fortran_param  ! 用户参数
+
+        ! 1. 将C指针转换为Fortran适配器指针
+        call c_f_pointer(param, adapter)
+        if (.not. associated(adapter) .or. .not. associated(adapter%fortran_func)) return
+
+        ! 2. 从适配器中提取用户参数（多态指针）
+        fortran_param => adapter%wrapper%data
+
+        ! 3. 调用用户定义的Fortran线程函数
+        call adapter%fortran_func(fortran_param)
+    end subroutine c_adapter
+
+    function Thread_Create(func, param) result(th)
+        procedure(fortran_thread_func), pointer :: func  ! 用户线程函数
+        class(*), pointer :: param  ! 用户参数（多态指针）
+        type(Thread) :: th
+        type(Thread_Func_Adapter), target :: adapter  ! 适配器（非多态，带target）
+        type(c_ptr) :: c_param  ! 传递给C的参数（适配器地址）
+
+        ! 1. 初始化适配器：关联用户函数和参数
+        adapter%fortran_func => func
+        adapter%wrapper%data => param  ! 将多态参数存入包装器
+
+        ! 2. 获取适配器地址（非多态，可安全用c_loc）
+        c_param = c_loc(adapter)
+
+        ! 3. 调用C的Thread_Create，传递适配器函数和参数
+        th = Thread_Create_C(c_adapter, c_param)
+    end function Thread_Create
+
+    function N_CPU_Thread()
+        integer(kind=8) :: N_CPU_Thread
+        N_CPU_Thread = N_CPU_Thread_C()
+    end function
 
 end module thread_base
