@@ -206,10 +206,13 @@ contains
 
     function Thread_Create(func, param) result(th)
         procedure(fortran_thread_func), pointer :: func  ! 用户线程函数
+        procedure(c_thread_func), pointer :: c_func
         class(*), pointer :: param  ! 用户参数（多态指针）
         type(Thread) :: th
         type(Thread_Func_Adapter), target :: adapter  ! 适配器（非多态，带target）
         type(c_ptr) :: c_param  ! 传递给C的参数（适配器地址）
+
+        c_func => c_adapter
 
         ! 1. 初始化适配器：关联用户函数和参数
         adapter%fortran_func => func
@@ -219,7 +222,7 @@ contains
         c_param = c_loc(adapter)
 
         ! 3. 调用C的Thread_Create，传递适配器函数和参数
-        th = Thread_Create_C(c_adapter, c_param)
+        th = Thread_Create_C(c_func, c_param)
     end function Thread_Create
 
     function N_CPU_Thread()
