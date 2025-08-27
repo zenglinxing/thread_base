@@ -1,6 +1,5 @@
 ﻿module thread_base
     use, intrinsic :: iso_c_binding
-    implicit none
 
     public :: Thread, Mutex, Condition_Variable, RWLock, &
               c_thread_func, &
@@ -61,18 +60,18 @@
         function Thread_Create_C(func, param) bind(C, name='Thread_Create')
             import :: c_ptr, c_thread_func, Thread
             type(Thread) :: Thread_Create_C
-            procedure(c_thread_func), pointer, intent(in) :: func
+            procedure(c_thread_func) :: func
             type(c_ptr), value :: param
         end function Thread_Create_C
 
         subroutine Thread_Join(th) bind(C, name='Thread_Join')
             import :: Thread
-            type(Thread), intent(in) :: th
+            type(Thread), value :: th
         end subroutine Thread_Join
 
         subroutine Thread_Detach(th) bind(C, name='Thread_Detach')
             import :: Thread
-            type(Thread), intent(in) :: th
+            type(Thread), value :: th
         end subroutine Thread_Detach
 
         ! mutex
@@ -205,14 +204,11 @@ contains
     end subroutine c_adapter
 
     function Thread_Create(func, param) result(th)
-        procedure(fortran_thread_func), pointer :: func  ! 用户线程函数
-        procedure(c_thread_func), pointer :: c_func
+        procedure(fortran_thread_func) :: func  ! 用户线程函数
         class(*), pointer :: param  ! 用户参数（多态指针）
         type(Thread) :: th
         type(Thread_Func_Adapter), target :: adapter  ! 适配器（非多态，带target）
         type(c_ptr) :: c_param  ! 传递给C的参数（适配器地址）
-
-        c_func => c_adapter
 
         ! 1. 初始化适配器：关联用户函数和参数
         adapter%fortran_func => func
@@ -222,7 +218,7 @@ contains
         c_param = c_loc(adapter)
 
         ! 3. 调用C的Thread_Create，传递适配器函数和参数
-        th = Thread_Create_C(c_func, c_param)
+        th = Thread_Create_C(c_adapter, c_param)
     end function Thread_Create
 
     function N_CPU_Thread()

@@ -1,7 +1,9 @@
 /* coding: utf-8 */
 #include<stdlib.h>
+/*#include<stdio.h>*/
 #include<math.h>
 #include<time.h>
+#include<stdbool.h>
 #include<pthread.h>
 #include"thread_base.h"
 
@@ -17,11 +19,12 @@
 
 typedef void *(*thread_input_func)(void *);
 
-Thread Thread_Create(void func(void*), void *param)
+Thread Thread_Create(void (*func)(void*), void *param)
 {
     madd_thread_base_triggered = true;
     thread_input_func tif = (thread_input_func)func;
     pthread_t *th = (pthread_t*)malloc(sizeof(pthread_t));
+    /*printf("Thread_Create C: %p\n", th);*/
     pthread_create(th, NULL, tif, param);
     return th;
 }
@@ -31,6 +34,7 @@ void Thread_Join(Thread th_)
     madd_thread_base_triggered = true;
     pthread_t *th=(pthread_t*)th_;
     int ret = pthread_join(*th, NULL);
+    /*printf("Thread_Join C: %p\n", th);*/
     free(th);
 }
 

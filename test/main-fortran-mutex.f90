@@ -24,11 +24,9 @@ program main
     integer*8 :: n_thread, i_thread
     type(Thread), allocatable :: th(:)
     type(thread_param), allocatable, target :: param(:)
-    procedure(fortran_thread_func), pointer :: func_ptr
     class(*), pointer :: ptr_param_class
 
     call Mutex_Init(m)
-    func_ptr => print_mutex
 
     n_thread = N_CPU_Thread()
     write(*, *) 'n thread:', n_thread
@@ -37,10 +35,12 @@ program main
     do i_thread = 1, n_thread, 1
         param(i_thread)%id = i_thread
         ptr_param_class => param(i_thread)
-        th(i_thread) = Thread_Create(func_ptr, ptr_param_class)
+        th(i_thread) = Thread_Create(print_mutex, ptr_param_class)
         write(*, *) 'i thread:', i_thread
+        !write(*, *) 'thread:', i_thread, 'thread ptr:', th(i_thread)%ptr
     end do
 
+    !write(*, *) 'joining'
     do i_thread = 1, n_thread, 1
         call Thread_Join(th(i_thread))
     end do
@@ -55,14 +55,14 @@ subroutine print_mutex(param_)
     use global_vars
     class(*), pointer, intent(inout) :: param_
     type(thread_param), pointer :: param
-    write(*, *) 'selecting'
+    !write(*, *) 'selecting'
     select type (p => param_)
         type is (thread_param)
             param => p
         class default
             error stop "print_mutex: param_ is not of type thread_param"
     end select
-    write(*, *) 'selected'
+    !write(*, *) 'selected'
     call Mutex_Lock(m)
     count = count + 1
     write(*, *) 'thread id:', param%id, 'count=', count
