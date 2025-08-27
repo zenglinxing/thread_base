@@ -24,7 +24,6 @@ program main
     integer*8 :: n_thread, i_thread
     type(Thread), allocatable :: th(:)
     type(thread_param), allocatable, target :: param(:)
-    class(*), pointer :: ptr_param_class
 
     call Mutex_Init(m)
 
@@ -34,14 +33,14 @@ program main
     allocate(th(n_thread), param(n_thread))
     do i_thread = 1, n_thread, 1
         param(i_thread)%id = i_thread
-        ptr_param_class => param(i_thread)
-        th(i_thread) = Thread_Create(print_mutex, ptr_param_class)
-        write(*, *) 'i thread:', i_thread
+        th(i_thread) = Thread_Create(print_mutex, param(i_thread))
+        !write(*, *) 'i thread:', i_thread
         !write(*, *) 'thread:', i_thread, 'thread ptr:', th(i_thread)%ptr
     end do
 
-    !write(*, *) 'joining'
+    write(*, *) 'joining'
     do i_thread = 1, n_thread, 1
+        write(*, *) 'joining id:', i_thread
         call Thread_Join(th(i_thread))
     end do
 
@@ -51,21 +50,18 @@ program main
 end program main
 
 subroutine print_mutex(param_)
-    use thread_base
     use global_vars
     class(*), pointer, intent(inout) :: param_
     type(thread_param), pointer :: param
-    !write(*, *) 'selecting'
+
     select type (p => param_)
-        type is (thread_param)
-            param => p
-        class default
-            error stop "print_mutex: param_ is not of type thread_param"
+    type is (thread_param)
+        param => p
+        call Mutex_Lock(m)
+        count = count + 1
+        write(*, *) 'thread id:', param%id, 'count=', count
+        call Mutex_Unlock(m)
     end select
-    !write(*, *) 'selected'
-    call Mutex_Lock(m)
-    count = count + 1
-    write(*, *) 'thread id:', param%id, 'count=', count
-    call Mutex_Unlock(m)
-    return
+    ! 添加延迟避免线程饥饿
+    !call sleep(1) 
 end subroutine

@@ -54,6 +54,10 @@
         type(Polymorphic_Wrapper) :: wrapper  ! 包装用户的多态参数
     end type Thread_Func_Adapter
 
+    type :: Thread_Func_Adapter_Ptr
+        type(Thread_Func_Adapter), pointer :: ptr => null()
+    end type Thread_Func_Adapter_Ptr
+
     ! declarations of C function interfaces
     interface
         ! thread
@@ -188,38 +192,55 @@
 
 contains
     subroutine c_adapter(param) bind(C)
-        type(c_ptr), value :: param  ! 指向Thread_Func_Adapter的C指针
-        type(Thread_Func_Adapter), pointer :: adapter  ! Fortran侧适配器指针
-        class(*), pointer :: fortran_param  ! 用户参数
+        type(c_ptr), value :: param
+        type(Thread_Func_Adapter_Ptr), pointer :: adapter_ptr
+        class(*), pointer :: fortran_param
 
-        ! 1. 将C指针转换为Fortran适配器指针
-        call c_f_pointer(param, adapter)
-        if (.not. associated(adapter) .or. .not. associated(adapter%fortran_func)) return
+        call c_f_pointer(param, adapter_ptr)
 
-        ! 2. 从适配器中提取用户参数（多态指针）
-        fortran_param => adapter%wrapper%data
+        if (associated(adapter_ptr%ptr%fortran_func)) then
+            fortran_param => adapter_ptr%ptr%wrapper%data
+            call adapter_ptr%ptr%fortran_func(fortran_param)
+        end if
 
-        ! 3. 调用用户定义的Fortran线程函数
-        call adapter%fortran_func(fortran_param)
+        ! 仅释放适配器内容，不释放适配器指针本身
+        if (associated(adapter_ptr%ptr)) then
+            if (associated(adapter_ptr%ptr%wrapper%data)) then
+                deallocate(adapter_ptr%ptr%wrapper%data)
+            end if
+            deallocate(adapter_ptr%ptr)
+        end if
+        nullify(adapter_ptr%ptr)  ! 防止悬空指针
     end subroutine c_adapter
 
-    function Thread_Create(func, param) result(th)
-        procedure(fortran_thread_func) :: func  ! 用户线程函数
-        class(*), pointer :: param  ! 用户参数（多态指针）
-        type(Thread) :: th
-        type(Thread_Func_Adapter), target :: adapter  ! 适配器（非多态，带target）
-        type(c_ptr) :: c_param  ! 传递给C的参数（适配器地址）
+    function Thread_Create(func, param)
+        procedure(fortran_thread_func) :: func
+        class(*), intent(in), target :: param
+        type(Thread) :: Thread_Create
+        type(c_ptr) :: c_param
+        type(Thread_Func_Adapter_Ptr), pointer :: adapter_ptr
 
-        ! 1. 初始化适配器：关联用户函数和参数
-        adapter%fortran_func => func
-        adapter%wrapper%data => param  ! 将多态参数存入包装器
+        ! 在堆上分配适配器
+        allocate(adapter_ptr)
+        allocate(adapter_ptr%ptr)
 
-        ! 2. 获取适配器地址（非多态，可安全用c_loc）
-        c_param = c_loc(adapter)
+        adapter_ptr%ptr%fortran_func => func
+        allocate(adapter_ptr%ptr%wrapper%data, source=param)  ! 关键修复：复制参数
 
-        ! 3. 调用C的Thread_Create，传递适配器函数和参数
-        th = Thread_Create_C(c_adapter, c_param)
+        c_param = c_loc(adapter_ptr)
+        Thread_Create = Thread_Create_C(c_adapter, c_param)
     end function Thread_Create
+
+    !subroutine Thread_Join(th_)
+    !    type(Thread), value :: th_
+    !    type(Thread_Func_Adapter_Ptr), pointer :: adapter_ptr
+
+        ! 获取适配器指针
+    !    call c_f_pointer(th_%ptr, adapter_ptr)
+
+        ! 实际join操作
+    !    call Thread_Join_C(th_)
+    !end subroutine Thread_Join
 
     function N_CPU_Thread()
         integer(kind=8) :: N_CPU_Thread

@@ -33,9 +33,11 @@ void Thread_Join(Thread th_)
 {
     madd_thread_base_triggered = true;
     pthread_t *th=(pthread_t*)th_;
-    int ret = pthread_join(*th, NULL);
     /*printf("Thread_Join C: %p\n", th);*/
+    int ret = pthread_join(*th, NULL);
+    /*printf("Thread_Join C: %p joined\n", th);*/
     free(th);
+    /*printf("Thread_Join C: %p freed\n", th);*/
 }
 
 void Thread_Detach(Thread th_)
