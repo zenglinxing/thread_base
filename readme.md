@@ -11,7 +11,7 @@ Building
 ```bash
 cd src/
 mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release [-DTHREAD_API=<C++/pthread/Windows>]
+cmake .. -DCMAKE_BUILD_TYPE=Release [-DTHREAD_API=<C++/pthread/Windows>] [-DENABLE_FORTRAN_MULTITHREAD=ON]
 cmake --build .
 ```
 
