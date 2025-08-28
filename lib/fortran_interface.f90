@@ -9,8 +9,11 @@
               Condition_Variable_Timed_Wait, Condition_Variable_Wake, Condition_Variable_Wake_All, &
               RWLock_Init, RWLock_Destroy, RWLock_Read_Lock, RWLock_Try_Read_Lock, &
               RWLock_Write_Lock, RWLock_Try_Write_Lock, RWLock_Read_Unlock, RWLock_Write_Unlock, &
-              N_CPU_Thread, &
-              MADD_THREAD_BASE_MUTEX_LEN, MADD_THREAD_BASE_CONDITION_VARIABLE_LEN, MADD_THREAD_BASE_RWLOCK_LEN
+              N_CPU_Thread
+
+    private :: Thread_Create_C, c_adapter, &
+               MADD_THREAD_BASE_MUTEX_LEN, MADD_THREAD_BASE_CONDITION_VARIABLE_LEN, &
+               MADD_THREAD_BASE_RWLOCK_LEN
 
     integer, parameter :: MADD_THREAD_BASE_MUTEX_LEN = 80
     integer, parameter :: MADD_THREAD_BASE_CONDITION_VARIABLE_LEN = 72
@@ -184,10 +187,10 @@
         end subroutine RWLock_Write_Unlock
 
         ! CPU threads
-        function N_CPU_Thread_C() bind(C, name='N_CPU_Thread')
+        function N_CPU_Thread() bind(C, name='N_CPU_Thread')
             import :: c_int64_t
             integer(c_int64_t) :: N_CPU_Thread_C
-        end function N_CPU_Thread_C
+        end function N_CPU_Thread
     end interface
 
 contains
@@ -241,10 +244,5 @@ contains
         ! 实际join操作
     !    call Thread_Join_C(th_)
     !end subroutine Thread_Join
-
-    function N_CPU_Thread()
-        integer(kind=8) :: N_CPU_Thread
-        N_CPU_Thread = N_CPU_Thread_C()
-    end function
 
 end module thread_base
