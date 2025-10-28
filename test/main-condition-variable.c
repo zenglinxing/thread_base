@@ -107,23 +107,23 @@ int main() {
     // 创建生产者线程
     for (int i = 0; i < PRODUCERS; i++) {
         // 传递线程ID作为参数
-        producers[i] = Thread_Create(producer, (void*)(uintptr_t)(i+1));
+        Thread_Create(producers+i, producer, (void*)(uintptr_t)(i+1));
     }
     
     // 创建消费者线程
     for (int i = 0; i < CONSUMERS; i++) {
         // 传递线程ID作为参数
-        consumers[i] = Thread_Create(consumer, (void*)(uintptr_t)(i+1));
+        Thread_Create(consumers+i, consumer, (void*)(uintptr_t)(i+1));
     }
     
     // 等待生产者完成
     for (int i = 0; i < PRODUCERS; i++) {
-        Thread_Join(producers[i]);
+        Thread_Join(producers+i);
     }
     
     // 等待消费者完成
     for (int i = 0; i < CONSUMERS; i++) {
-        Thread_Join(consumers[i]);
+        Thread_Join(consumers+i);
     }
     
     // 清理资源

@@ -12,27 +12,29 @@
               N_CPU_Thread
 
     private :: Thread_Create_C, c_adapter, &
-               MADD_THREAD_BASE_MUTEX_LEN, MADD_THREAD_BASE_CONDITION_VARIABLE_LEN, &
-               MADD_THREAD_BASE_RWLOCK_LEN
+               THREAD_BASE_THREAD_LEN, &
+               THREAD_BASE_MUTEX_LEN, THREAD_BASE_CONDITION_VARIABLE_LEN, &
+               THREAD_BASE_RWLOCK_LEN
 
-    integer, parameter :: MADD_THREAD_BASE_MUTEX_LEN = 80
-    integer, parameter :: MADD_THREAD_BASE_CONDITION_VARIABLE_LEN = 72
-    integer, parameter :: MADD_THREAD_BASE_RWLOCK_LEN = 200
+    integer, parameter :: THREAD_BASE_THREAD_LEN = 192
+    integer, parameter :: THREAD_BASE_MUTEX_LEN = 80
+    integer, parameter :: THREAD_BASE_CONDITION_VARIABLE_LEN = 72
+    integer, parameter :: THREAD_BASE_RWLOCK_LEN = 200
 
     type, bind(C) :: Thread
-        type(c_ptr) :: ptr = c_null_ptr
+        character(kind=c_char) :: buf(THREAD_BASE_THREAD_LEN)
     end type Thread
 
     type, bind(C) :: Mutex
-        character(kind=c_char) :: buf(MADD_THREAD_BASE_MUTEX_LEN)
+        character(kind=c_char) :: buf(THREAD_BASE_MUTEX_LEN)
     end type Mutex
 
     type, bind(C) :: Condition_Variable
-        character(kind=c_char) :: buf(MADD_THREAD_BASE_CONDITION_VARIABLE_LEN)
+        character(kind=c_char) :: buf(THREAD_BASE_CONDITION_VARIABLE_LEN)
     end type Condition_Variable
 
     type, bind(C) :: RWLock
-        character(kind=c_char) :: buf(MADD_THREAD_BASE_RWLOCK_LEN)
+        character(kind=c_char) :: buf(THREAD_BASE_RWLOCK_LEN)
     end type RWLock
 
     abstract interface
@@ -64,21 +66,21 @@
     ! declarations of C function interfaces
     interface
         ! thread
-        function Thread_Create_C(func, param) bind(C, name='Thread_Create')
+        subroutine Thread_Create_C(thrd, func, param) bind(C, name='Thread_Create')
             import :: c_ptr, c_thread_func, Thread
-            type(Thread) :: Thread_Create_C
+            type(Thread), intent(inout) :: thrd
             procedure(c_thread_func) :: func
             type(c_ptr), value :: param
-        end function Thread_Create_C
+        end subroutine Thread_Create_C
 
         subroutine Thread_Join(th) bind(C, name='Thread_Join')
             import :: Thread
-            type(Thread), value :: th
+            type(Thread), intent(inout) :: th
         end subroutine Thread_Join
 
         subroutine Thread_Detach(th) bind(C, name='Thread_Detach')
             import :: Thread
-            type(Thread), value :: th
+            type(Thread), intent(inout) :: th
         end subroutine Thread_Detach
 
         ! mutex
@@ -216,10 +218,10 @@ contains
         nullify(adapter_ptr%ptr)  ! 防止悬空指针
     end subroutine c_adapter
 
-    function Thread_Create(func, param)
+    subroutine Thread_Create(thrd, func, param)
         procedure(fortran_thread_func) :: func
         class(*), intent(in), target :: param
-        type(Thread) :: Thread_Create
+        type(Thread) :: thrd
         type(c_ptr) :: c_param
         type(Thread_Func_Adapter_Ptr), pointer :: adapter_ptr
 
@@ -231,8 +233,8 @@ contains
         allocate(adapter_ptr%ptr%wrapper%data, source=param)  ! 关键修复：复制参数
 
         c_param = c_loc(adapter_ptr)
-        Thread_Create = Thread_Create_C(c_adapter, c_param)
-    end function Thread_Create
+        call Thread_Create_C(thrd, c_adapter, c_param)
+    end subroutine Thread_Create
 
     !subroutine Thread_Join(th_)
     !    type(Thread), value :: th_

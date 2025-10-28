@@ -33,10 +33,10 @@ int main(int argc, char *argv[])
     int i;
     for (i=0; i<N; i++){
         param[i].id = i;
-        ct[i] = Thread_Create(thread_func, param+i);
+        Thread_Create(ct+i, thread_func, param+i);
     }
     for (i=0; i<N; i++){
-        Thread_Join(ct[i]);
+        Thread_Join(ct+i);
     }
     Mutex_Destroy(&cm);
 

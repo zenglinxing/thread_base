@@ -33,7 +33,7 @@ program main
     allocate(th(n_thread), param(n_thread))
     do i_thread = 1, n_thread, 1
         param(i_thread)%id = i_thread
-        th(i_thread) = Thread_Create(print_mutex, param(i_thread))
+        call Thread_Create(th(i_thread), print_mutex, param(i_thread))
         !write(*, *) 'i thread:', i_thread
         !write(*, *) 'thread:', i_thread, 'thread ptr:', th(i_thread)%ptr
     end do

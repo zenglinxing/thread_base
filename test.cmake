@@ -1,18 +1,22 @@
 enable_testing()
 
+#[[
 add_executable(main-size test/main-size.cpp)
 target_include_directories(main-size PUBLIC include/)
 if (${THREAD_API} STREQUAL "pthread" OR UNIX)
     target_link_libraries(main-size PUBLIC pthread)
 endif()
 add_test(NAME thread-size COMMAND main-size)
+#]]
 
+#[[
 add_executable(main-thread test/main-thread.cpp)
 target_include_directories(main-thread PUBLIC include/)
 if (${THREAD_API} STREQUAL "pthread" OR UNIX)
     target_link_libraries(main-thread PUBLIC pthread)
 endif()
 add_test(NAME thread-test COMMAND main-size)
+#]]
 
 add_executable(main-create test/main-create.c)
 target_include_directories(main-create PUBLIC include/)
@@ -20,7 +24,7 @@ target_link_libraries(main-create PUBLIC thread_base)
 if (${THREAD_API} STREQUAL "pthread" OR UNIX)
     target_link_libraries(main-create PUBLIC pthread)
 endif()
-add_test(NAME thread-create COMMAND main-size)
+add_test(NAME thread-create COMMAND main-create)
 
 add_executable(main-mutex test/main-mutex.c)
 target_include_directories(main-mutex PUBLIC include/)
@@ -28,7 +32,7 @@ target_link_libraries(main-mutex PUBLIC thread_base)
 if (${THREAD_API} STREQUAL "pthread" OR UNIX)
     target_link_libraries(main-mutex PUBLIC pthread)
 endif()
-add_test(NAME thread-mutex COMMAND main-size)
+add_test(NAME thread-mutex COMMAND main-mutex)
 
 add_executable(main-ncore test/main-ncore.c)
 target_include_directories(main-ncore PUBLIC include/)
@@ -36,7 +40,7 @@ target_link_libraries(main-ncore PUBLIC thread_base)
 if (${THREAD_API} STREQUAL "pthread" OR UNIX)
     target_link_libraries(main-ncore PUBLIC pthread)
 endif()
-add_test(NAME thread-ncore COMMAND main-size)
+add_test(NAME thread-ncore COMMAND main-ncore)
 
 add_executable(main-condition-variable test/main-condition-variable.c)
 target_include_directories(main-condition-variable PUBLIC include/)

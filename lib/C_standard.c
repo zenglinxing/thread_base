@@ -18,56 +18,43 @@
 
 typedef int (*thread_input_func)(void *);
 
-Thread Thread_Create(void func(void*), void *param)
+void Thread_Create(Thread *th, void func(void*), void *param)
 {
-    madd_thread_base_triggered = true;
     thread_input_func tif = (thread_input_func)func;
-    thrd_t *th = (thrd_t*)malloc(sizeof(thrd_t));
-    thrd_create(th, tif, param);
-    return th;
+    thrd_create((thrd_t*)th->buf, tif, param);
 }
 
-void Thread_Join(Thread th_)
+void Thread_Join(Thread *th)
 {
-    madd_thread_base_triggered = true;
-    thrd_t *th = (thrd_t*)th_;
-    int ret = thrd_join(*th, NULL);
-    free(th);
+    int ret = thrd_join(*(thrd_t*)th->buf, NULL);
 }
 
-void Thread_Detach(Thread th_)
+void Thread_Detach(Thread *th)
 {
-    madd_thread_base_triggered = true;
-    thrd_t *th=(thrd_t*)th_;
-    int ret = thrd_detach(*th);
-    free(th);
+    int ret = thrd_detach(*(thrd_t*)th->buf);
 }
 
 /* mutex */
 void Mutex_Init(Mutex *m)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mtx = (mtx_t*)m->buf;
     int ret = mtx_init(mtx, mtx_plain);
 }
 
 void Mutex_Destroy(Mutex *m)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mtx=(mtx_t*)m->buf;
     mtx_destroy(mtx);
 }
 
 void Mutex_Lock(Mutex *m)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mtx=(mtx_t*)m->buf;
     int ret = mtx_lock(mtx);
 }
 
 bool Mutex_Trylock(Mutex *m)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mtx=(mtx_t*)m->buf;
     int ret = mtx_trylock(mtx);
     return ret == thrd_success;
@@ -75,7 +62,6 @@ bool Mutex_Trylock(Mutex *m)
 
 void Mutex_Unlock(Mutex *m)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mtx=(mtx_t*)m->buf;
     int ret = mtx_unlock(mtx);
 }
@@ -83,25 +69,21 @@ void Mutex_Unlock(Mutex *m)
 /* condition variable */
 void Condition_Variable_Init(Condition_Variable *cv)
 {
-    madd_thread_base_triggered = true;
     cnd_init((cnd_t*)cv->buf);
 }
 
 void Condition_Variable_Destroy(Condition_Variable *cv)
 {
-    madd_thread_base_triggered = true;
     cnd_destroy((cnd_t*)cv->buf);
 }
 
 void Condition_Variable_Wait(Condition_Variable *cv, Mutex *m)
 {
-    madd_thread_base_triggered = true;
     cnd_wait((cnd_t*)cv->buf, (mtx_t*)m->buf);
 }
 
 bool Condition_Variable_Timed_Wait(Condition_Variable *cv, Mutex *m, double wait_sec)
 {
-    madd_thread_base_triggered = true;
     if (wait_sec <= 0) return false;
     struct timespec time_now, time_out;
     timespec_get(&time_now, TIME_UTC);
@@ -121,13 +103,11 @@ bool Condition_Variable_Timed_Wait(Condition_Variable *cv, Mutex *m, double wait
 
 void Condition_Variable_Wake(Condition_Variable *cv)
 {
-    madd_thread_base_triggered = true;
     cnd_signal((cnd_t*)cv->buf);
 }
 
 void Condition_Variable_Wake_All(Condition_Variable *cv)
 {
-    madd_thread_base_triggered = true;
     cnd_broadcast((cnd_t*)cv->buf);
 }
 
@@ -139,7 +119,6 @@ void Condition_Variable_Wake_All(Condition_Variable *cv)
 
 void RWLock_Init(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     // location of mutex
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     // location of condition variable
@@ -158,7 +137,6 @@ void RWLock_Init(RWLock *rw)
 
 void RWLock_Destroy(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     cnd_t *cond = (cnd_t*)(rw->buf + RWLOCK_COND_OFFSET);
     
@@ -168,7 +146,6 @@ void RWLock_Destroy(RWLock *rw)
 
 void RWLock_Read_Lock(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     cnd_t *cond = (cnd_t*)(rw->buf + RWLOCK_COND_OFFSET);
     int *readers = (int*)(rw->buf + RWLOCK_STATE_OFFSET);
@@ -185,7 +162,6 @@ void RWLock_Read_Lock(RWLock *rw)
 
 bool RWLock_Try_Read_Lock(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     int *readers = (int*)(rw->buf + RWLOCK_STATE_OFFSET);
     bool *writing = (bool*)(rw->buf + RWLOCK_STATE_OFFSET + sizeof(int));
@@ -203,7 +179,6 @@ bool RWLock_Try_Read_Lock(RWLock *rw)
 
 void RWLock_Write_Lock(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     cnd_t *cond = (cnd_t*)(rw->buf + RWLOCK_COND_OFFSET);
     int *readers = (int*)(rw->buf + RWLOCK_STATE_OFFSET);
@@ -222,7 +197,6 @@ void RWLock_Write_Lock(RWLock *rw)
 
 bool RWLock_Try_Write_Lock(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     int *readers = (int*)(rw->buf + RWLOCK_STATE_OFFSET);
     bool *writing = (bool*)(rw->buf + RWLOCK_STATE_OFFSET + sizeof(int));
@@ -240,7 +214,6 @@ bool RWLock_Try_Write_Lock(RWLock *rw)
 
 void RWLock_Read_Unlock(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     cnd_t *cond = (cnd_t*)(rw->buf + RWLOCK_COND_OFFSET);
     int *readers = (int*)(rw->buf + RWLOCK_STATE_OFFSET);
@@ -255,7 +228,6 @@ void RWLock_Read_Unlock(RWLock *rw)
 
 void RWLock_Write_Unlock(RWLock *rw)
 {
-    madd_thread_base_triggered = true;
     mtx_t *mutex = (mtx_t*)(rw->buf + RWLOCK_MUTEX_OFFSET);
     cnd_t *cond = (cnd_t*)(rw->buf + RWLOCK_COND_OFFSET);
     bool *writing = (bool*)(rw->buf + RWLOCK_STATE_OFFSET + sizeof(int));
@@ -268,7 +240,6 @@ void RWLock_Write_Unlock(RWLock *rw)
 
 uint64_t N_CPU_Thread(void)
 {
-    madd_thread_base_triggered = true;
 #ifdef _WIN32
     SYSTEM_INFO si;
     GetSystemInfo(&si);

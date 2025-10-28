@@ -8,12 +8,12 @@ extern "C" {
 
 #include<stdint.h>
 #include<stdbool.h>
+#include"config.h"
 
-#define THREAD_BASE_MUTEX_LEN 80
-#define THREAD_BASE_CONDITION_VARIABLE_LEN 72
-#define THREAD_BASE_RWLOCK_LEN 200
-
-typedef void* Thread;
+typedef union{
+    unsigned char buf[THREAD_BASE_THREAD_LEN];
+    long long aligner;
+} Thread;
 typedef union{
     unsigned char buf[THREAD_BASE_MUTEX_LEN];
     long long aligner;
@@ -28,11 +28,10 @@ typedef union{
 } RWLock;
 
 /* the value is actually of no use, just to ensure the thread_base init could be trigeered at the program start */
-extern bool madd_thread_base_triggered;
 
-Thread Thread_Create(void func(void*), void* param);
-void Thread_Join(Thread th);
-void Thread_Detach(Thread th);
+void Thread_Create(Thread *th, void func(void*), void* param);
+void Thread_Join(Thread *th);
+void Thread_Detach(Thread *th);
 
 void Mutex_Init(Mutex *m);
 void Mutex_Destroy(Mutex *m);
