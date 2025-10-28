@@ -105,6 +105,30 @@ install(FILES include/thread_base.h
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/config.h
         DESTINATION include/thread_base)
 
+set(INCLUDE_DIRS include)
+set(LIBRARIES thread_base)
+set(LIB_DIR lib)
+
+include(CMakePackageConfigHelpers)
+
+write_basic_package_version_file(
+    ${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+    VERSION ${CMAKE_PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion)
+configure_package_config_file(
+    ${PROJECT_SOURCE_DIR}/${PROJECT_NAME}Config.cmake.in
+    ${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+    INSTALL_DESTINATION lib/cmake/thread_base
+    PATH_VARS INCLUDE_DIRS LIBRARIES LIB_DIR
+    INSTALL_PREFIX ${CMAKE_INSTALL_PREFIX}
+)
+
+install(
+    FILES ${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake ${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+    DESTINATION lib/cmake/thread_base
+)
+
+# test
 if (ENABLE_TEST)
     include(test.cmake)
 endif()
