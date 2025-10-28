@@ -52,11 +52,11 @@ Linux (Ubuntu 22.04) GCC 11 C++
 
 | type | size |
 | ---- | ---- |
-| pthread_t | 8 |
-| pthread_mutex_t | 40 |
-| pthread_cond_t | 48 |
-| pthread_rwlock_t | 56 |
-| pthread_semaphore_t | 4 |
+| std::thread | 8 |
+| std::mutex | 40 |
+| std::condition_variable | 48 |
+| std::shared_mutex | 56 |
+| std::counting_semaphore | 4 |
 
 Linux (Ubuntu 22.04) GCC 11 C standard
 
@@ -66,3 +66,23 @@ Linux (Ubuntu 22.04) GCC 11 C standard
 | pthread_mutex_t | 40 |
 | pthread_cond_t | 48 |
 | pthread_rwlock_t | 88 |
+
+MacOS 15.2 Apple Clang 17.0.0
+
+| type | size |
+| ---- | ---- |
+| pthread_t | 8 |
+| pthread_mutex_t | 64 |
+| pthread_cond_t | 48 |
+| pthread_rwlock_t | 200 |
+| sem_t | 4 |
+
+MacOS 15.2 Apple Clang 17.0.0 C++
+
+| type | size |
+| ---- | ---- |
+| pthread_t | 8 |
+| pthread_mutex_t | 64 |
+| pthread_cond_t | 48 |
+| pthread_rwlock_t | 168 |
+| sem_t | 8 |
