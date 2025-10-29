@@ -101,9 +101,12 @@ endif ()
 install(TARGETS thread_base
         DESTINATION lib)
 install(FILES include/thread_base.h
-              ${CMAKE_CURRENT_BINARY_DIR}/include/config.h 
-              ${CMAKE_Fortran_MODULE_DIRECTORY}/thread_base.mod
+              ${CMAKE_CURRENT_BINARY_DIR}/include/config.h
         DESTINATION include/thread_base)
+if (ENABLE_FORTRAN_MULTITHREAD)
+install(FILES ${CMAKE_Fortran_MODULE_DIRECTORY}/thread_base.mod
+        DESTINATION include/thread_base)
+endif ()
 
 set(INCLUDE_DIRS include)
 set(LIBRARIES thread_base)
