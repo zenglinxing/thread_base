@@ -6,6 +6,9 @@ Removes madd_thread_base_triggered
 0.1.1
 Fortran thread_base.mod include
 
+0.1.2
+Fortran remove c_adapter output interface
+
 Plan in 0.2
 semaphore
 mutex, process shared version

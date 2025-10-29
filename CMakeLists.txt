@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.10)
 
 project(thread_base
         LANGUAGES C
-        VERSION 0.1.1)
+        VERSION 0.1.2)
 
 set(CMAKE_Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/fortran-modules")
 file(MAKE_DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY})

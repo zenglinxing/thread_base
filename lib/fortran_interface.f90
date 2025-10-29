@@ -196,7 +196,7 @@
     end interface
 
 contains
-    subroutine c_adapter(param) bind(C)
+    subroutine c_adapter(param)! bind(C)
         type(c_ptr), value :: param
         type(Thread_Func_Adapter_Ptr), pointer :: adapter_ptr
         class(*), pointer :: fortran_param
