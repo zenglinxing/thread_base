@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.10)
 
 project(thread_base
         LANGUAGES C
-        VERSION 0.1.0)
+        VERSION 0.1.1)
 
 set(CMAKE_Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/fortran-modules")
 file(MAKE_DIRECTORY ${CMAKE_Fortran_MODULE_DIRECTORY})
@@ -101,8 +101,8 @@ endif ()
 install(TARGETS thread_base
         DESTINATION lib)
 install(FILES include/thread_base.h
-        DESTINATION include/thread_base)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/config.h
+              ${CMAKE_CURRENT_BINARY_DIR}/include/config.h 
+              ${CMAKE_Fortran_MODULE_DIRECTORY}/thread_base.mod
         DESTINATION include/thread_base)
 
 set(INCLUDE_DIRS include)
